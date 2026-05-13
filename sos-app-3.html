@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#c0392b">
+<title>SOS Emergencia</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --rojo: #c0392b;
+    --rojo-oscuro: #96281b;
+    --rojo-claro: #e74c3c;
+    --verde: #27ae60;
+    --verde-oscuro: #1e8449;
+    --azul: #2471a3;
+    --gris-fondo: #f5f5f0;
+    --gris-card: #ffffff;
+    --texto: #1a1a1a;
+    --texto-suave: #555;
+    --sombra: 0 6px 24px rgba(0,0,0,0.13);
+    --radio: 20px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Nunito Sans', sans-serif;
+    background: var(--gris-fondo);
+    color: var(--texto);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ===== PANTALLAS ===== */
+  .screen { display: none; flex-direction: column; min-height: 100vh; }
+  .screen.active { display: flex; }
+
+  /* ===== HEADER ===== */
+  .header {
+    background: var(--rojo);
+    color: white;
+    padding: 18px 20px 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: 0 3px 12px rgba(192,57,43,0.4);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .header-icon { font-size: 34px; }
+  .header-title { font-family: 'Nunito', sans-serif; font-size: 26px; font-weight: 900; line-height: 1; }
+  .header-sub { font-size: 13px; opacity: 0.85; margin-top: 2px; font-weight: 600; }
+  .header-back {
+    background: rgba(255,255,255,0.2);
+    border: none; color: white;
+    width: 46px; height: 46px; border-radius: 50%;
+    font-size: 22px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    margin-right: 4px;
+    flex-shrink: 0;
+  }
+  .header-back:active { background: rgba(255,255,255,0.35); }
+
+  /* ===== PANTALLA PRINCIPAL ===== */
+  #screen-main .content {
+    padding: 20px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    flex: 1;
+  }
+
+  .section-label {
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--texto-suave);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    padding: 0 4px;
+    margin-bottom: -4px;
+  }
+
+  /* ===== BOTONES DE CONTACTO ===== */
+  .contact-btn {
+    background: var(--gris-card);
+    border: none;
+    border-radius: var(--radio);
+    padding: 0;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    box-shadow: var(--sombra);
+    cursor: pointer;
+    overflow: hidden;
+    transition: transform 0.1s, box-shadow 0.1s;
+    text-decoration: none;
+    min-height: 86px;
+  }
+  .contact-btn:active {
+    transform: scale(0.97);
+    box-shadow: 0 3px 10px rgba(0,0,0,0.12);
+  }
+
+  .contact-color-bar {
+    width: 10px;
+    height: 100%;
+    min-height: 86px;
+    background: var(--rojo);
+    flex-shrink: 0;
+  }
+
+  .contact-info {
+    padding: 16px 14px;
+    flex: 1;
+    text-align: left;
+  }
+  .contact-name {
+    font-family: 'Nunito', sans-serif;
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--texto);
+    line-height: 1.1;
+  }
+  .contact-relation {
+    font-size: 14px;
+    color: var(--texto-suave);
+    margin-top: 3px;
+    font-weight: 600;
+  }
+  .contact-phone-display {
+    font-size: 15px;
+    color: #888;
+    margin-top: 2px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+
+  .contact-call-icon {
+    width: 72px;
+    height: 86px;
+    background: var(--verde);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    flex-shrink: 0;
+    color: white;
+  }
+  .contact-btn:active .contact-call-icon {
+    background: var(--verde-oscuro);
+  }
+
+  /* Colores variados para las barras */
+  .color-1 .contact-color-bar { background: #c0392b; }
+  .color-2 .contact-color-bar { background: #2471a3; }
+  .color-3 .contact-color-bar { background: #8e44ad; }
+  .color-4 .contact-color-bar { background: #e67e22; }
+  .color-5 .contact-color-bar { background: #27ae60; }
+  .color-6 .contact-color-bar { background: #16a085; }
+  .color-7 .contact-color-bar { background: #d35400; }
+  .color-8 .contact-color-bar { background: #2980b9; }
+  .color-9 .contact-color-bar { background: #7f8c8d; }
+  .color-10 .contact-color-bar { background: #c0392b; }
+
+  /* ===== ESTADO VACÍO ===== */
+  .empty-state {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    text-align: center;
+    gap: 16px;
+  }
+  .empty-icon { font-size: 72px; }
+  .empty-title {
+    font-family: 'Nunito', sans-serif;
+    font-size: 24px;
+    font-weight: 900;
+    color: var(--texto);
+  }
+  .empty-desc { font-size: 18px; color: var(--texto-suave); line-height: 1.5; }
+
+  /* ===== BOTÓN EDITAR CONTACTOS ===== */
+  .btn-edit-wrap {
+    padding: 16px 16px 28px;
+  }
+  .btn-edit {
+    width: 100%;
+    background: var(--azul);
+    color: white;
+    border: none;
+    border-radius: var(--radio);
+    padding: 20px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(36,113,163,0.35);
+    transition: transform 0.1s;
+  }
+  .btn-edit:active { transform: scale(0.97); }
+
+  /* ===== PANTALLA EDITAR ===== */
+  #screen-edit .content {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1;
+  }
+
+  .edit-info-box {
+    background: #eaf4fb;
+    border-radius: 14px;
+    padding: 14px 16px;
+    font-size: 16px;
+    color: var(--azul);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .contact-count-badge {
+    background: var(--rojo);
+    color: white;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 900;
+    font-size: 15px;
+    padding: 4px 12px;
+    border-radius: 30px;
+    margin-left: auto;
+  }
+
+  /* Búsqueda */
+  .search-box {
+    position: relative;
+  }
+  .search-input {
+    width: 100%;
+    background: white;
+    border: 2.5px solid #ddd;
+    border-radius: 14px;
+    padding: 16px 16px 16px 50px;
+    font-size: 18px;
+    font-family: 'Nunito Sans', sans-serif;
+    font-weight: 600;
+    color: var(--texto);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .search-input:focus { border-color: var(--azul); }
+  .search-icon {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 22px;
+    pointer-events: none;
+  }
+
+  /* Lista de contactos para seleccionar */
+  .contacts-list {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-y: auto;
+    padding-bottom: 8px;
+  }
+
+  .edit-contact-item {
+    background: white;
+    border-radius: 16px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+    cursor: pointer;
+    transition: background 0.15s;
+    border: 2.5px solid transparent;
+    min-height: 74px;
+  }
+  .edit-contact-item.selected {
+    border-color: var(--verde);
+    background: #f0fbf4;
+  }
+
+  .check-circle {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    border: 2.5px solid #ccc;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+  .edit-contact-item.selected .check-circle {
+    background: var(--verde);
+    border-color: var(--verde);
+    color: white;
+  }
+
+  .edit-contact-info { flex: 1; }
+  .edit-contact-name {
+    font-family: 'Nunito', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--texto);
+  }
+  .edit-contact-phone {
+    font-size: 15px;
+    color: var(--texto-suave);
+    font-weight: 600;
+    margin-top: 2px;
+  }
+
+  /* Agregar manualmente */
+  .divider-text {
+    text-align: center;
+    color: #aaa;
+    font-size: 14px;
+    font-weight: 700;
+    position: relative;
+    margin: 4px 0;
+  }
+  .divider-text::before, .divider-text::after {
+    content: '';
+    position: absolute;
+    top: 50%; width: 36%;
+    height: 1.5px;
+    background: #ddd;
+  }
+  .divider-text::before { left: 0; }
+  .divider-text::after { right: 0; }
+
+  .manual-form {
+    background: white;
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .manual-form-title {
+    font-family: 'Nunito', sans-serif;
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--texto-suave);
+  }
+  .manual-form-row {
+    display: flex;
+    gap: 8px;
+  }
+  .manual-input {
+    flex: 1;
+    border: 2px solid #ddd;
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 16px;
+    font-family: 'Nunito Sans', sans-serif;
+    font-weight: 600;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .manual-input:focus { border-color: var(--azul); }
+  .btn-add-manual {
+    background: var(--azul);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 12px 18px;
+    font-size: 22px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.15s;
+  }
+  .btn-add-manual:active { background: #1a5276; }
+
+  /* Botón LISTO */
+  .btn-done-wrap {
+    padding: 16px 16px 28px;
+  }
+  .btn-done {
+    width: 100%;
+    background: var(--verde);
+    color: white;
+    border: none;
+    border-radius: var(--radio);
+    padding: 22px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 22px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(39,174,96,0.4);
+    transition: transform 0.1s;
+  }
+  .btn-done:active { transform: scale(0.97); }
+  .btn-done:disabled { background: #aaa; box-shadow: none; }
+
+  /* ===== CONFIRMACIÓN DE LLAMADA ===== */
+  .call-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .call-overlay.show { display: flex; }
+
+  .call-card {
+    background: white;
+    border-radius: 28px;
+    padding: 36px 28px;
+    width: 100%;
+    max-width: 380px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  }
+  .call-emoji { font-size: 64px; }
+  .call-title {
+    font-family: 'Nunito', sans-serif;
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--texto-suave);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .call-name {
+    font-family: 'Nunito', sans-serif;
+    font-size: 34px;
+    font-weight: 900;
+    color: var(--texto);
+    line-height: 1.1;
+  }
+  .call-phone {
+    font-size: 20px;
+    color: var(--texto-suave);
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+  .call-actions {
+    display: flex;
+    gap: 14px;
+    width: 100%;
+    margin-top: 8px;
+  }
+  .btn-cancel-call {
+    flex: 1;
+    background: #eee;
+    border: none;
+    border-radius: 16px;
+    padding: 18px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    color: #666;
+    cursor: pointer;
+  }
+  .btn-confirm-call {
+    flex: 2;
+    background: var(--verde);
+    border: none;
+    border-radius: 16px;
+    padding: 18px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 20px;
+    font-weight: 900;
+    color: white;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 4px 14px rgba(39,174,96,0.35);
+  }
+
+  /* ===== TOAST ===== */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: #333;
+    color: white;
+    padding: 14px 24px;
+    border-radius: 50px;
+    font-size: 16px;
+    font-weight: 700;
+    z-index: 300;
+    transition: transform 0.3s ease;
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ===== SCROLLBAR ===== */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #ccc; border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<!-- ===== PANTALLA PRINCIPAL ===== -->
+<div id="screen-main" class="screen active">
+  <div class="header">
+    <div class="header-icon">🆘</div>
+    <div>
+      <div class="header-title">SOS Emergencia</div>
+      <div class="header-sub">Toca un nombre para llamar</div>
+    </div>
+  </div>
+
+  <div class="content" id="main-contacts">
+    <!-- Se llena dinámicamente -->
+  </div>
+
+  <div class="btn-edit-wrap">
+    <button class="btn-edit" onclick="showScreen('edit')">
+      ✏️ Editar Contactos
+    </button>
+  </div>
+</div>
+
+<!-- ===== PANTALLA EDITAR ===== -->
+<div id="screen-edit" class="screen">
+  <div class="header">
+    <button class="header-back" onclick="showScreen('main')">←</button>
+    <div>
+      <div class="header-title">Mis Contactos</div>
+      <div class="header-sub">Selecciona hasta 10 personas</div>
+    </div>
+    <div class="contact-count-badge" id="count-badge">0 / 10</div>
+  </div>
+
+  <div class="content">
+    <div class="edit-info-box">
+      💡 Marca los contactos que quieres en tu lista SOS
+    </div>
+
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input type="text" class="search-input" id="search-input"
+        placeholder="Buscar por nombre..."
+        oninput="filterContacts()"
+        autocomplete="off">
+    </div>
+
+    <div class="contacts-list" id="contacts-list">
+      <!-- Se llena dinámicamente -->
+    </div>
+
+    <div class="divider-text">— o agregar manualmente —</div>
+
+    <div class="manual-form">
+      <div class="manual-form-title">➕ Agregar contacto nuevo</div>
+      <div class="manual-form-row">
+        <input type="text" class="manual-input" id="manual-name"
+          placeholder="Nombre" autocomplete="off">
+      </div>
+      <div class="manual-form-row">
+        <input type="tel" class="manual-input" id="manual-phone"
+          placeholder="+56 9 1234 5678">
+        <button class="btn-add-manual" onclick="addManualContact()">✓</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="btn-done-wrap">
+    <button class="btn-done" id="btn-done" onclick="saveSOS()">
+      ✅ Listo — Guardar lista SOS
+    </button>
+  </div>
+</div>
+
+<!-- ===== OVERLAY CONFIRMACIÓN ===== -->
+<div class="call-overlay" id="call-overlay">
+  <div class="call-card">
+    <div class="call-emoji">📞</div>
+    <div class="call-title">¿Llamar ahora?</div>
+    <div class="call-name" id="overlay-name">—</div>
+    <div class="call-phone" id="overlay-phone">—</div>
+    <div class="call-actions">
+      <button class="btn-cancel-call" onclick="closeOverlay()">✕ No</button>
+      <button class="btn-confirm-call" onclick="confirmCall()">📞 Llamar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TOAST ===== -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== DATOS =====
+// Contactos de demo (se reemplazarán con los guardados)
+const DEMO_CONTACTS = [
+  { id: 1, name: "María González", phone: "+56 9 8765 4321", relation: "Hija" },
+  { id: 2, name: "Pedro Martínez", phone: "+56 9 7654 3210", relation: "Hijo" },
+  { id: 3, name: "Carmen López", phone: "+56 9 6543 2109", relation: "Hermana" },
+  { id: 4, name: "Dr. Ramírez", phone: "+56 2 2345 6789", relation: "Médico" },
+  { id: 5, name: "Ana Rodríguez", phone: "+56 9 5432 1098", relation: "Vecina" },
+  { id: 6, name: "Luis Fernández", phone: "+56 9 4321 0987", relation: "Sobrino" },
+  { id: 7, name: "Rosa Jiménez", phone: "+56 9 3210 9876", relation: "Amiga" },
+  { id: 8, name: "Carlos Morales", phone: "+56 9 2109 8765", relation: "Cuñado" },
+  { id: 9, name: "Emergencias", phone: "131", relation: "SAMU" },
+  { id: 10, name: "Bomberos", phone: "132", relation: "Emergencia" },
+  { id: 11, name: "Carabineros", phone: "133", relation: "Policía" },
+  { id: 12, name: "Isabel Torres", phone: "+56 9 1098 7654", relation: "Sobrina" },
+];
+
+let allContacts = [];
+let selectedIds = new Set();
+let sosContacts = [];
+let pendingCall = null;
+
+const STORAGE_KEY_SOS = 'sos_contacts';
+const STORAGE_KEY_ALL = 'all_contacts';
+const STORAGE_KEY_NEXT_ID = 'next_id';
+
+function load() {
+  const savedAll = localStorage.getItem(STORAGE_KEY_ALL);
+  const savedSOS = localStorage.getItem(STORAGE_KEY_SOS);
+
+  if (savedAll) {
+    allContacts = JSON.parse(savedAll);
+  } else {
+    allContacts = [...DEMO_CONTACTS];
+    localStorage.setItem(STORAGE_KEY_ALL, JSON.stringify(allContacts));
+  }
+
+  if (savedSOS) {
+    sosContacts = JSON.parse(savedSOS);
+    selectedIds = new Set(sosContacts.map(c => c.id));
+  } else {
+    // Por defecto seleccionar los primeros 3
+    sosContacts = allContacts.slice(0, 3);
+    selectedIds = new Set(sosContacts.map(c => c.id));
+    localStorage.setItem(STORAGE_KEY_SOS, JSON.stringify(sosContacts));
+  }
+}
+
+function getNextId() {
+  let id = parseInt(localStorage.getItem(STORAGE_KEY_NEXT_ID) || '100');
+  id++;
+  localStorage.setItem(STORAGE_KEY_NEXT_ID, id);
+  return id;
+}
+
+// ===== PANTALLA PRINCIPAL =====
+function renderMain() {
+  const container = document.getElementById('main-contacts');
+  if (sosContacts.length === 0) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">👥</div>
+        <div class="empty-title">Sin contactos SOS</div>
+        <div class="empty-desc">Toca "Editar Contactos" para agregar personas a tu lista de emergencia</div>
+      </div>
+    `;
+    return;
+  }
+
+  const colors = [1,2,3,4,5,6,7,8,9,10];
+  container.innerHTML = `
+    <div class="section-label">📲 Llamar a:</div>
+    ${sosContacts.map((c, i) => `
+      <button class="contact-btn color-${colors[i % 10]}"
+        onclick="triggerCall(${c.id})"
+        data-name="${escHtml(c.name)}"
+        data-phone="${escHtml(c.phone)}">
+        <div class="contact-color-bar"></div>
+        <div class="contact-info">
+          <div class="contact-name">${escHtml(c.name)}</div>
+          ${c.relation ? `<div class="contact-relation">${escHtml(c.relation)}</div>` : ''}
+          <div class="contact-phone-display">${escHtml(c.phone)}</div>
+        </div>
+        <div class="contact-call-icon">📞</div>
+      </button>
+    `).join('')}
+  `;
+}
+
+function triggerCall(id) {
+  const contact = sosContacts.find(c => c.id === id);
+  if (!contact) return;
+  pendingCall = contact;
+  document.getElementById('overlay-name').textContent = contact.name;
+  document.getElementById('overlay-phone').textContent = contact.phone;
+  document.getElementById('call-overlay').classList.add('show');
+}
+
+function closeOverlay() {
+  document.getElementById('call-overlay').classList.remove('show');
+  pendingCall = null;
+}
+
+function confirmCall() {
+  if (!pendingCall) return;
+  const phone = pendingCall.phone.replace(/\s/g, '');
+  closeOverlay();
+  window.location.href = 'tel:' + phone;
+}
+
+// ===== PANTALLA EDITAR =====
+function renderEditList(filter = '') {
+  const list = document.getElementById('contacts-list');
+  const q = filter.toLowerCase().trim();
+  const visible = allContacts.filter(c =>
+    !q || c.name.toLowerCase().includes(q) || c.phone.includes(q)
+  );
+
+  if (visible.length === 0) {
+    list.innerHTML = `<div style="text-align:center;padding:30px;color:#aaa;font-size:18px;font-weight:700;">No se encontraron contactos</div>`;
+    return;
+  }
+
+  list.innerHTML = visible.map(c => {
+    const sel = selectedIds.has(c.id);
+    return `
+      <div class="edit-contact-item ${sel ? 'selected' : ''}"
+        id="item-${c.id}" onclick="toggleContact(${c.id})">
+        <div class="check-circle">${sel ? '✓' : ''}</div>
+        <div class="edit-contact-info">
+          <div class="edit-contact-name">${escHtml(c.name)}</div>
+          <div class="edit-contact-phone">${escHtml(c.phone)}${c.relation ? ' · ' + escHtml(c.relation) : ''}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  updateCountBadge();
+}
+
+function toggleContact(id) {
+  if (selectedIds.has(id)) {
+    selectedIds.delete(id);
+  } else {
+    if (selectedIds.size >= 10) {
+      showToast('⚠️ Máximo 10 contactos permitidos');
+      return;
+    }
+    selectedIds.add(id);
+  }
+  const item = document.getElementById('item-' + id);
+  if (item) {
+    item.classList.toggle('selected', selectedIds.has(id));
+    const circle = item.querySelector('.check-circle');
+    if (circle) circle.textContent = selectedIds.has(id) ? '✓' : '';
+  }
+  updateCountBadge();
+}
+
+function updateCountBadge() {
+  document.getElementById('count-badge').textContent = selectedIds.size + ' / 10';
+  document.getElementById('btn-done').disabled = selectedIds.size === 0;
+}
+
+function filterContacts() {
+  const q = document.getElementById('search-input').value;
+  renderEditList(q);
+}
+
+function addManualContact() {
+  const nameInput = document.getElementById('manual-name');
+  const phoneInput = document.getElementById('manual-phone');
+  const name = nameInput.value.trim();
+  const phone = phoneInput.value.trim();
+
+  if (!name) { showToast('⚠️ Escribe un nombre'); nameInput.focus(); return; }
+  if (!phone) { showToast('⚠️ Escribe un teléfono'); phoneInput.focus(); return; }
+
+  const newContact = {
+    id: getNextId(),
+    name,
+    phone,
+    relation: ''
+  };
+
+  allContacts.unshift(newContact);
+  localStorage.setItem(STORAGE_KEY_ALL, JSON.stringify(allContacts));
+
+  if (selectedIds.size < 10) {
+    selectedIds.add(newContact.id);
+  }
+
+  nameInput.value = '';
+  phoneInput.value = '';
+  document.getElementById('search-input').value = '';
+  renderEditList();
+  showToast('✅ ' + name + ' agregado');
+}
+
+function saveSOS() {
+  sosContacts = allContacts.filter(c => selectedIds.has(c.id));
+  localStorage.setItem(STORAGE_KEY_SOS, JSON.stringify(sosContacts));
+  renderMain();
+  showScreen('main');
+  showToast('✅ Lista SOS actualizada (' + sosContacts.length + ' contactos)');
+}
+
+// ===== NAVEGACIÓN =====
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  if (id === 'edit') {
+    document.getElementById('search-input').value = '';
+    renderEditList();
+  }
+  window.scrollTo(0, 0);
+}
+
+// ===== TOAST =====
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ===== UTILS =====
+function escHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ===== INIT =====
+load();
+renderMain();
+</script>
+</body>
+</html>
